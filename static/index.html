@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANPR Dashboard — Shahid Roshan</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--text:#e6edf3;--muted:#8b949e;
+        --green:#2ea043;--orange:#d29922;--red:#f85149;--blue:#58a6ff}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+  header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
+  main{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;padding:16px}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+  .stat b{font-size:26px;display:block}
+  img.view{width:100%;border-radius:8px;background:#000;min-height:220px;object-fit:contain}
+  button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:600}
+  input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:8px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  .badge{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;color:#fff}
+  .Verified{background:var(--green)} .Manual{background:var(--orange)} .No{background:var(--red)}
+  td img{width:96px;border-radius:4px}
+  a{color:var(--blue)} .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🚗 ANPR Dashboard</h1><div class="sub">YOLO + PaddleOCR + BoT-SORT · by Shahid Roshan</div></div>
+  <div class="sub" id="sysStatus">system check…</div>
+</header>
+<main>
+  <section>
+    <div class="stats">
+      <div class="stat"><b id="stTotal">0</b>Total</div>
+      <div class="stat"><b id="stVerified" style="color:var(--green)">0</b>Verified</div>
+      <div class="stat"><b id="stReview" style="color:var(--orange)">0</b>Manual Review</div>
+      <div class="stat"><b id="stNoRead" style="color:var(--red)">0</b>No Read</div>
+    </div>
+    <div class="card">
+      <img class="view" id="view" alt="Camera view — image upload karo ya live stream chalao">
+      <div class="row">
+        <label><button onclick="document.getElementById('imgFile').click()">📷 Image check karo</button></label>
+        <input type="file" id="imgFile" accept="image/*" hidden>
+        <label><button onclick="document.getElementById('vidFile').click()">🎥 Video check karo</button></label>
+        <input type="file" id="vidFile" accept="video/*" hidden>
+        <a href="/api/logs.csv"><button>⬇ CSV download</button></a>
+      </div>
+      <input type="text" id="rtsp" placeholder="CCTV RTSP URL — rtsp://user:pass@192.168.1.10:554/stream">
+      <button onclick="startStream()">▶ Live CCTV chalao</button>
+      <p class="sub" id="msg"></p>
+    </div>
+  </section>
+  <section class="card">
+    <h3 style="margin-top:0">Results</h3>
+    <table><thead><tr><th>Plate</th><th>Status</th><th>Conf</th><th>Crop</th><th>Time</th></tr></thead>
+    <tbody id="rows"></tbody></table>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function badge(s){return `<span class="badge ${s.split(' ')[0]}">${s}</span>`}
+function render(data){
+  if(data.stats){$('stTotal').textContent=data.stats.total;
+    $('stVerified').textContent=data.stats['Verified'];
+    $('stReview').textContent=data.stats['Manual Review'];
+    $('stNoRead').textContent=data.stats['No Read'];}
+  if(data.results){$('rows').innerHTML=data.results.map(r=>`<tr>
+    <td><b>${r.plate_text||'—'}</b><br><span class="sub">${r.vehicle_class||''} #${r.track_id??'-'}</span></td>
+    <td>${badge(r.status)}</td><td>${Math.round(r.confidence*100)}%</td>
+    <td>${r.crop_url?`<img src="${r.crop_url}">`:''}</td>
+    <td class="sub">${r.timestamp}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">Abhi koi result nahi</td></tr>';}
+}
+async function upload(input,url,isImage){
+  const f=input.files[0]; if(!f)return;
+  $('msg').textContent='Process ho raha hai…';
+  const fd=new FormData(); fd.append('file',f);
+  const res=await fetch(url,{method:'POST',body:fd}); const data=await res.json();
+  if(isImage&&data.annotated_image)$('view').src=data.annotated_image;
+  render(data); $('msg').textContent='Ho gaya ✔';
+}
+$('imgFile').onchange=e=>upload(e.target,'/api/process-image',true);
+$('vidFile').onchange=e=>upload(e.target,'/api/process-video',false);
+function startStream(){const u=$('rtsp').value.trim(); if(!u)return;
+  $('view').src='/api/stream?source='+encodeURIComponent(u);
+  $('msg').textContent='Live stream chal raha hai…';}
+fetch('/api/health').then(r=>r.json()).then(d=>{
+  $('sysStatus').textContent=Object.entries(d.system).map(([k,v])=>`${k}: ${v}`).join(' · ');
+  render({stats:d.stats});});
+fetch('/api/logs').then(r=>r.json()).then(render);
+</script>
+</body>
+</html>

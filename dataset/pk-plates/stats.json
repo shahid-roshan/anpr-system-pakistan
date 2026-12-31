@@ -1,0 +1,19 @@
+{
+  "real": {
+    "train": 65,
+    "val": 18,
+    "test": 16
+  },
+  "synthetic": {
+    "train": 420,
+    "val": 90,
+    "test": 90
+  },
+  "rejected": 0,
+  "duplicates": 1,
+  "total": {
+    "train": 485,
+    "val": 108,
+    "test": 106
+  }
+}

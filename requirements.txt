@@ -1,0 +1,8 @@
+opencv-python-headless
+numpy
+fastapi
+uvicorn[standard]
+python-multipart
+pillow
+rapidocr-onnxruntime
+huggingface_hub

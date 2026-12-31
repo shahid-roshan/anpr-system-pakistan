@@ -1,0 +1,6 @@
+# AI models (CPU). Pehle CPU torch, phir ye:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+ultralytics
+huggingface_hub
+paddlepaddle
+paddleocr

@@ -1,0 +1,7 @@
+# Train script runtime par absolute path wala version banata hai.
+path: dataset/pk-plates
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: number_plate

@@ -1,0 +1,33 @@
+{
+  "models": {
+    "vehicle_yolo": false,
+    "vehicle_yolo_onnx": true,
+    "seatbelt_onnx": true,
+    "plate_yolo": false,
+    "plate_yolo_onnx": true,
+    "seatbelt_yolo": false,
+    "plate_fallback": false,
+    "ocr_engine": "rapidocr-onnx (PaddleOCR models)"
+  },
+  "plate_detection_real_test": {
+    "images": 16,
+    "tp": 16,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "plate_detection_all_test": {
+    "images": 106,
+    "tp": 87,
+    "fp": 39,
+    "fn": 19,
+    "precision": 0.69,
+    "recall": 0.821
+  },
+  "ocr_synthetic_test": {
+    "crops": 15,
+    "exact_correct": 13,
+    "exact_accuracy": 0.867
+  }
+}
