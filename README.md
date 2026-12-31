@@ -6,6 +6,9 @@ CCTV camera se gaari detect karo, number plate parho, har gaari ka
 ek saaf record banao — Verified / Manual Review / No Read sorting,
 live dashboard, CSV logs aur plate crops ke saath.
 
+## Live demo
+https://shahid-roshan.github.io/anpr-system-pakistan/ — real-traffic demo video, metrics and how it works.
+
 ## Features
 - YOLO vehicle detection (car, motorcycle, bus, truck)
 - YOLO number plate detection (custom model ready)
